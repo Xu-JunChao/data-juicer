@@ -1,0 +1,31 @@
+# Data-Juicer PDF 表格提取测试配置（启用表格提取功能）
+
+project_name: 'pdf-with-tables-test'
+
+# 输入：PDF 文件目录
+dataset_path: './inputs/formatter_pdf_with_tables'
+
+# 输出路径
+export_path: './outputs/formatter_pdf_with_tables/result.jsonl'
+
+# 文件后缀
+suffixes: ['.pdf']
+
+# 进程数
+np: 1
+
+# 启用表格提取
+extract_tables: true
+
+# 在文本中嵌入表格（适合 LLM 处理）
+embed_tables_in_text: true
+
+# 表格输出格式：markdown | csv | json
+table_format: markdown
+
+# 最小表格过滤
+min_table_rows: 2
+min_table_cols: 2
+
+# 处理流程（可以添加其他 Mapper）
+process: []

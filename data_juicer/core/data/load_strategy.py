@@ -118,7 +118,11 @@ class DataLoadStrategyRegistry:
                 Two wildcards: 2
                 All wildcards: 3
                 """
-                return sum(1 for part in [key.executor_type, key.data_type, key.data_source] if part == "*")
+                return sum(
+                    1
+                    for part in [key.executor_type, key.data_type, key.data_source]
+                    if part == "*"
+                )
 
             matching_strategies.sort(key=lambda x: specificity_score(x[0]))
             found = matching_strategies[0][1]
@@ -196,7 +200,11 @@ class DefaultDataLoadStrategy(DataLoadStrategy):
 class RayLocalJsonDataLoadStrategy(RayDataLoadStrategy):
     # TODO ray defaults to json
 
-    CONFIG_VALIDATION_RULES = {"required_fields": ["path"], "field_types": {"path": str}, "custom_validators": {}}
+    CONFIG_VALIDATION_RULES = {
+        "required_fields": ["path"],
+        "field_types": {"path": str},
+        "custom_validators": {},
+    }
 
     def load_data(self, **kwargs):
         from data_juicer.core.data.ray_dataset import RayDataset
@@ -210,7 +218,9 @@ class RayLocalJsonDataLoadStrategy(RayDataLoadStrategy):
                 # Current working directory
                 os.path.abspath(path),
                 # Original DJ root directory relative to script location
-                os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", path)),
+                os.path.abspath(
+                    os.path.join(os.path.dirname(__file__), "..", "..", "..", path)
+                ),
                 # User's home directory
                 os.path.expanduser(os.path.join("~", path)),
             ]
@@ -301,10 +311,16 @@ class RayLocalJsonDataLoadStrategy(RayDataLoadStrategy):
 
 @DataLoadStrategyRegistry.register("ray", "remote", "huggingface")
 class RayHuggingfaceDataLoadStrategy(RayDataLoadStrategy):
-    CONFIG_VALIDATION_RULES = {"required_fields": ["path"], "field_types": {"path": str}, "custom_validators": {}}
+    CONFIG_VALIDATION_RULES = {
+        "required_fields": ["path"],
+        "field_types": {"path": str},
+        "custom_validators": {},
+    }
 
     def load_data(self, **kwargs):
-        raise NotImplementedError("Huggingface data load strategy for Ray is not implemented")
+        raise NotImplementedError(
+            "Huggingface data load strategy for Ray is not implemented"
+        )
 
 
 @DataLoadStrategyRegistry.register("default", "local", "*")
@@ -314,7 +330,11 @@ class DefaultLocalDataLoadStrategy(DefaultDataLoadStrategy):
     rely on AutoFormatter for actual data loading
     """
 
-    CONFIG_VALIDATION_RULES = {"required_fields": ["path"], "field_types": {"path": str}, "custom_validators": {}}
+    CONFIG_VALIDATION_RULES = {
+        "required_fields": ["path"],
+        "field_types": {"path": str},
+        "custom_validators": {},
+    }
 
     def load_data(self, **kwargs):
         # Get config values with defaults
@@ -328,11 +348,28 @@ class DefaultLocalDataLoadStrategy(DefaultDataLoadStrategy):
             if op_name == "suffix_filter":
                 add_suffix = True
                 break
+
+        # PDF table extraction parameters
+        extract_tables = getattr(self.cfg, "extract_tables", False)
+        embed_tables_in_text = getattr(self.cfg, "embed_tables_in_text", True)
+        table_format = getattr(self.cfg, "table_format", "markdown")
+        min_table_rows = getattr(self.cfg, "min_table_rows", 2)
+        min_table_cols = getattr(self.cfg, "min_table_cols", 2)
+
         load_data_np = kwargs.get("num_proc", 1)
 
         # use proper formatter to load data
         formatter = load_formatter(
-            dataset_path=self.ds_config["path"], text_keys=text_keys, suffixes=suffixes, add_suffix=add_suffix, **kwargs
+            dataset_path=self.ds_config["path"],
+            text_keys=text_keys,
+            suffixes=suffixes,
+            add_suffix=add_suffix,
+            extract_tables=extract_tables,
+            embed_tables_in_text=embed_tables_in_text,
+            table_format=table_format,
+            min_table_rows=min_table_rows,
+            min_table_cols=min_table_cols,
+            **kwargs,
         )
         # TODO more sophiscated localformatter routing
         return formatter.load_dataset(load_data_np, self.cfg)
@@ -363,7 +400,9 @@ class DefaultHuggingfaceDataLoadStrategy(DefaultDataLoadStrategy):
             num_proc=num_proc,
             **kwargs,
         )
-        return unify_format(ds, text_keys=self.cfg.text_keys, num_proc=num_proc, global_cfg=self.cfg)
+        return unify_format(
+            ds, text_keys=self.cfg.text_keys, num_proc=num_proc, global_cfg=self.cfg
+        )
 
 
 @DataLoadStrategyRegistry.register("default", "remote", "modelscope")
@@ -398,7 +437,11 @@ class DefaultWikiDataLoadStrategy(DefaultDataLoadStrategy):
     data load strategy for wiki dataset for LocalExecutor
     """
 
-    CONFIG_VALIDATION_RULES = {"required_fields": ["path"], "field_types": {"path": str}, "custom_validators": {}}
+    CONFIG_VALIDATION_RULES = {
+        "required_fields": ["path"],
+        "field_types": {"path": str},
+        "custom_validators": {},
+    }
 
     def load_data(self, **kwargs):
         raise NotImplementedError("Wiki data load strategy is not implemented")
@@ -480,7 +523,9 @@ class DefaultS3DataLoadStrategy(DefaultDataLoadStrategy):
 
         # Create S3FileSystem with credentials from config
         # Get credentials with priority order (env vars first, then config)
-        aws_access_key_id, aws_secret_access_key, aws_session_token, _ = get_aws_credentials(self.ds_config)
+        aws_access_key_id, aws_secret_access_key, aws_session_token, _ = (
+            get_aws_credentials(self.ds_config)
+        )
         # Region is auto-detected from S3 path for HuggingFace datasets, don't need it from credentials
 
         # Build storage_options for S3FileSystem
@@ -526,14 +571,18 @@ class DefaultS3DataLoadStrategy(DefaultDataLoadStrategy):
             if isinstance(ds, datasets.DatasetDict):
                 from data_juicer.core.data import NestedDataset
 
-                ds = NestedDataset(datasets.concatenate_datasets([d for d in ds.values()]))
+                ds = NestedDataset(
+                    datasets.concatenate_datasets([d for d in ds.values()])
+                )
             else:
                 from data_juicer.core.data import NestedDataset
 
                 ds = NestedDataset(ds)
 
             # Unify format
-            ds = unify_format(ds, text_keys=text_keys, num_proc=load_data_np, global_cfg=self.cfg)
+            ds = unify_format(
+                ds, text_keys=text_keys, num_proc=load_data_np, global_cfg=self.cfg
+            )
             return ds
         except Exception as e:
             raise RuntimeError(
@@ -614,7 +663,9 @@ class RayS3DataLoadStrategy(RayDataLoadStrategy):
             file_extension = os.path.splitext(path)[1]
             if file_extension in file_extension_map:
                 data_format = file_extension_map[file_extension]
-                logger.info(f"Auto-detected data format: {data_format} from extension: {file_extension}")
+                logger.info(
+                    f"Auto-detected data format: {data_format} from extension: {file_extension}"
+                )
             else:
                 data_format = "parquet"
                 logger.warning(
@@ -631,7 +682,14 @@ class RayS3DataLoadStrategy(RayDataLoadStrategy):
 
             # Use ray.data functions directly with PyArrow filesystem support
             # Ray's read functions support filesystem parameter via PyArrow
-            if data_format in {"json", "jsonl", "json.gz", "jsonl.gz", "json.zst", "jsonl.zst"}:
+            if data_format in {
+                "json",
+                "jsonl",
+                "json.gz",
+                "jsonl.gz",
+                "json.zst",
+                "jsonl.zst",
+            }:
                 # For JSON, we need to use read_json_stream with filesystem
                 from data_juicer.core.data.ray_dataset import read_json_stream
 

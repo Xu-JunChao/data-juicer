@@ -4,7 +4,7 @@
 project_name: 'pdf-dedup-demo'
 
 # 输入：文本/PDF 文件目录
-dataset_path: './demos/pdf_dedup/input_pdfs'
+dataset_path: './inputs/pdf_dedup'
 
 # 导出路径：JSONL 格式
 

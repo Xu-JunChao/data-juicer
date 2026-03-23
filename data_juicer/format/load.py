@@ -4,7 +4,13 @@ from data_juicer.format.formatter import FORMATTERS, BaseFormatter
 from data_juicer.utils.file_utils import find_files_with_suffix
 
 
-def load_formatter(dataset_path, text_keys=None, suffixes=None, add_suffix=False, **kwargs) -> BaseFormatter:
+def load_formatter(
+    dataset_path,
+    text_keys=None,
+    suffixes=None,
+    add_suffix=False,
+    **kwargs,
+) -> BaseFormatter:
     """
     Load the appropriate formatter for different types of data formats.
 
@@ -15,6 +21,7 @@ def load_formatter(dataset_path, text_keys=None, suffixes=None, add_suffix=False
         Default: None
     :param add_suffix: whether to add the file suffix to dataset meta.
         Default: False
+    :param kwargs: extra arguments passed to formatter
     :return: a dataset formatter.
     """
 
@@ -24,20 +31,27 @@ def load_formatter(dataset_path, text_keys=None, suffixes=None, add_suffix=False
     if os.path.isdir(dataset_path) or os.path.isfile(dataset_path):
         file_dict = find_files_with_suffix(dataset_path, suffixes)
         if not file_dict:
-            raise IOError("Unable to find files matching the suffix from {}".format(dataset_path))
+            raise IOError(
+                "Unable to find files matching the suffix from {}".format(dataset_path)
+            )
         for ext in file_dict:
             ext_num[ext] = len(file_dict[ext])
 
     # local dataset
     if ext_num:
+        # Auto-detect formatter based on suffixes
         formatter_num = {}
-        for name, formatter in FORMATTERS.modules.items():
+        for name, formatter_class in FORMATTERS.modules.items():
             formatter_num[name] = 0
             for ext in ext_num:
-                if ext in formatter.SUFFIXES:
+                if ext in formatter_class.SUFFIXES:
                     formatter_num[name] += ext_num[ext]
+
         formatter = max(formatter_num, key=lambda x: formatter_num[x])
-        target_suffixes = set(ext_num.keys()).intersection(set(FORMATTERS.modules[formatter].SUFFIXES))
+        target_suffixes = set(ext_num.keys()).intersection(
+            set(FORMATTERS.modules[formatter].SUFFIXES)
+        )
+
         if not target_suffixes:
             raise ValueError(
                 f"No suitable formatter found for {dataset_path}. "
@@ -45,7 +59,11 @@ def load_formatter(dataset_path, text_keys=None, suffixes=None, add_suffix=False
                 f"{[f.SUFFIXES for f in FORMATTERS.modules.values()]}"
             )
         return FORMATTERS.modules[formatter](
-            dataset_path, text_keys=text_keys, suffixes=target_suffixes, add_suffix=add_suffix, **kwargs
+            dataset_path,
+            text_keys=text_keys,
+            suffixes=target_suffixes,
+            add_suffix=add_suffix,
+            **kwargs,
         )
 
     else:

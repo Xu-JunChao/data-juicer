@@ -58,6 +58,66 @@ for s in res_ds:
     print(s)
 ```
 
+## 本地调试 
+**下载uv**
+```
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+**环境激活**
+```
+uv venv ~/.virtualenvs/dj-env --python 3.10
+source ~/.virtualenvs/dj-env/bin/activate
+```
+**可编辑安装**
+```
+uv pip install -e .
+```
+**demo**
+```
+dj-process --config demos/process_simple/process.yaml
+python tools/process_data.py --config demos/process_simple/process.yaml
+```
+
+**代理问题**
+```
+export no_proxy="${no_proxy},192.168.210.143"
+unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY
+```
+
+##代码调用链**
+```
+代码调用链（从 process_data.py 开始）
+1. tools/process_data.py:20
+   └─> cfg = init_configs()
+2. tools/process_data.py:24
+   └─> executor = DefaultExecutor(cfg)
+3. tools/process_data.py:40
+   └─> executor.run()
+       │
+       └─> data_juicer/core/executor/default_executor.py:162
+           └─> dataset = self.dataset_builder.load_dataset(**load_kwargs)
+               │
+               └─> data_juicer/core/data/dataset_builder.py:126
+                   └─> dataset = stra.load_data(**kwargs)
+                       │
+                       └─> data_juicer/core/data/load_strategy.py:319
+                           └─> formatter = load_formatter(...)  # 关键分支点
+                               │
+                               └─> data_juicer/format/load.py:61
+                                   └─> FORMATTERS.modules[formatter](...)
+                                       │
+                                       └─> TextFormatter.__init__()
+                                           │
+                                           └─> text_formatter.py:268
+                                               └─> super().__init__()
+                                                   └─> LocalFormatter.__init__()
+                                                       └─> formatter.py:50
+                                                           └─> self.data_files = find_files_with_suffix(...)
+```
+
+
+
 ---
 
 ## ✨ 为什么选择 Data-Juicer？

@@ -87,7 +87,9 @@ class MetaKeys(object):
     # # pose information
     pose_info = "pose_info"
     # # Static Camera Calibration Info (for DeepCalib)
-    static_camera_calibration_deepcalib_tags = "static_camera_calibration_deepcalib_tags"
+    static_camera_calibration_deepcalib_tags = (
+        "static_camera_calibration_deepcalib_tags"
+    )
     # # Static Camera Calibration Info (for Moge-2)
     static_camera_calibration_moge_tags = "static_camera_calibration_moge_tags"
     # # Video Undistortion Info
@@ -138,6 +140,9 @@ class MetaKeys(object):
     role_relation = "role_relation"
     # # html tables
     html_tables = "html_tables"
+    # # pdf tables
+    pdf_tables = "pdf_tables"
+    pdf_table_count = "pdf_table_count"
 
 
 class StatsKeysMeta(type):
@@ -207,7 +212,8 @@ class StatsKeysMeta(type):
                         first_line = orig_file.readline()
 
                 assert tmp_f_name is not None and first_line is not None, (
-                    "error when loading the first line, when " f"dj_cfg.dataset_path={dj_cfg.dataset_path}"
+                    "error when loading the first line, when "
+                    f"dj_cfg.dataset_path={dj_cfg.dataset_path}"
                 )
 
                 with open(tmp_f_name, "w", encoding="utf-8") as tmp_file:

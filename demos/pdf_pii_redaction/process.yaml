@@ -3,7 +3,7 @@
 project_name: 'pii-redaction-demo'
 
 # 输入：文本文件目录或 JSONL 文件
-dataset_path: './demos/pdf_pii_redaction/input_txt'
+dataset_path: './inputs/pdf_pii_redaction/input_txt'
 
 # 导出路径
 export_path: './outputs/pii-redaction-demo/result.jsonl'

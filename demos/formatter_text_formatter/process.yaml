@@ -1,0 +1,22 @@
+# Data-Juicer 文本提取测试配置（使用原有的 TextFormatter，不提取表格）
+
+project_name: 'text-formatter-test'
+
+# 输入：PDF 文件目录
+dataset_path: './inputs/formatter_text_formatter/test.pdf'
+
+# 输出路径
+export_path: './outputs/formatter_text_formatter/result.jsonl'
+
+# 文件后缀
+suffixes: ['.pdf']
+
+# 进程数
+np: 1
+
+# 不指定 extract_tables，默认 False（删除表格，只提取纯文本）
+# extract_tables: false  # 默认就是 false，不需要指定
+
+# 处理流程
+process:
+  - document_dedup_mapper: {}

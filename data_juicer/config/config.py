@@ -278,6 +278,39 @@ def build_base_parser() -> ArgumentParser:
         "computed by Deduplicators will be removed. Default: False.",
     )
     parser.add_argument("--np", type=PositiveInt, default=4, help="Number of processes to process dataset.")
+    
+    # PDF table extraction parameters (for TextFormatter)
+    parser.add_argument(
+        "--extract_tables",
+        type=bool,
+        default=False,
+        help="Whether to extract tables from PDF files (default: False).",
+    )
+    parser.add_argument(
+        "--embed_tables_in_text",
+        type=bool,
+        default=True,
+        help="Whether to embed tables in text when extracting.",
+    )
+    parser.add_argument(
+        "--table_format",
+        type=str,
+        default="markdown",
+        choices=["markdown", "csv", "json"],
+        help="Format for extracted tables.",
+    )
+    parser.add_argument(
+        "--min_table_rows",
+        type=int,
+        default=2,
+        help="Minimum number of rows to consider as a valid table.",
+    )
+    parser.add_argument(
+        "--min_table_cols",
+        type=int,
+        default=2,
+        help="Minimum number of columns to consider as a valid table.",
+    )
     parser.add_argument(
         "--text_keys",
         type=Union[str, List[str]],
