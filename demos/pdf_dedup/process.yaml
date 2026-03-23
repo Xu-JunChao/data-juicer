@@ -1,0 +1,21 @@
+# PDF 文档内去重 Demo 配置文件
+
+# 全局参数
+project_name: 'pdf-dedup-demo'
+
+# 输入：文本/PDF 文件目录
+dataset_path: './demos/pdf_dedup/input_pdfs'
+
+# 导出路径：JSONL 格式
+
+export_path: './outputs/pdf_dedup/result.jsonl'
+
+# 文件后缀：支持 txt, pdf, docx 等
+suffixes: ['.txt', '.pdf']
+
+# 进程数
+np: 1
+
+# 处理流程
+process:
+  - document_dedup_mapper: {}

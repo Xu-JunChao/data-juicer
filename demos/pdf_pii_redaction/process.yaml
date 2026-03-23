@@ -1,0 +1,26 @@
+# Data-Juicer PII 脱敏配置文件
+
+project_name: 'pii-redaction-demo'
+
+# 输入：文本文件目录或 JSONL 文件
+dataset_path: './demos/pdf_pii_redaction/input_txt'
+
+# 导出路径
+export_path: './outputs/pii-redaction-demo/result.jsonl'
+
+# 文件后缀
+suffixes: ['.txt', '.jsonl']
+
+# 进程数
+np: 2
+
+# 处理流程
+process:
+  - pii_redaction_mapper:
+      api_model: qwen3:32b
+      base_url: http://192.168.210.143:11434/v1
+      try_num: 2
+      sampling_params:
+        temperature: 0.1
+        top_p: 0.95
+        max_tokens: 4096
